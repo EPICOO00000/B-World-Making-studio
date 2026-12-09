@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from './vendor/three.module.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
 const palette=[['Grass',0x78a84d],['Dirt',0x966343],['Stone',0x92999a],['Sand',0xd8c27d],['Water',0x529cc2],['Wood',0x795334],['Leaves',0x4e8a49],['Brick',0xa65343],['Snow',0xe6ece8],['Coal',0x383d3d],['Gold',0xe5bb4e],['Moss',0x77945b]];
 const styles=[['hills','〰','Rolling hills'],['mountains','▲','Mountains'],['islands','◒','Islands'],['canyon','⌁','Canyon river'],['volcano','♨','Volcano'],['mesas','▤','Stepped mesas'],['dunes','∿','Sand dunes'],['pillars','♟','Stone pillars'],['craters','◉','Crater field']];
