@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { simulate } from '../server.js';
+const result=simulate('api.setBlock(0, 0, 0, "Stone");\napi.setBlockRect([1,0,0],[2,0,0],"Dirt");\nconsole.log("test complete");');
+assert.equal(result.ok,true);
+assert.equal(result.blocks.length,3);
+assert.deepEqual(result.blocks.map(b=>b.block),['Stone','Dirt','Dirt']);
+assert(result.logs.some(x=>x.source==='console.log'&&x.text==='test complete'));
+const skipped=simulate('api.broadcastMessage("This preview does not simulate chat");');
+assert(skipped.logs.some(x=>x.text.includes('Skipped api.broadcastMessage')));
+console.log('Restricted Bloxd simulator smoke test passed.');

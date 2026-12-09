@@ -12,6 +12,12 @@ python3 -m http.server 8000 --bind 0.0.0.0
 
 Open `http://localhost:8000`.
 
+## Bloxd code preview
+
+Open **Code** and enter supported Bloxd API block calls such as `api.setBlock(0, 0, 0, "Stone")`, `api.setBlock([1, 0, 0], "Dirt")`, or `api.setBlockRect([0, 0, 0], [2, 0, 0], "Stone")`. Literal `console.log(...)` and `api.log(...)` messages are shown with a per-action log. The bundled simulator linter validates the code and its BloxdWorld model records each simulated block edit.
+
+For safety, editor code is **not executed as arbitrary JavaScript**: only literal `setBlock` / `setBlockRect` calls and literal logging calls are interpreted; other API calls are logged as skipped. Each run is capped at 5,000 changed cells and coordinates within ±512. This is a local approximation, not Bloxd.io itself. The bundled simulator source is under `engines/simulator/` under its MIT license.
+
 ## Controls
 
 - Left click a block face to place the selected block adjacent to it.

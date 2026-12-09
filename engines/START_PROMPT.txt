@@ -1,0 +1,108 @@
+BLOXD CODE SIMULATOR — START PROMPT FOR AN AI AGENT
+================================================
+Read this file, then help me test or develop Bloxd.io JavaScript/TypeScript
+using the simulator in this folder. My task is at the bottom.
+
+WHAT THIS PACKAGE IS
+--------------------
+This is the standalone Code Simulator engine v3.0.0 extracted from
+bloxd-mcp v5.1.0. It simulates a Bloxd world locally in Node.js: players,
+blocks, inventories, callbacks and other supported API behavior. It can lint
+code, execute Code Blocks or World Code, advance simulated ticks, and produce
+PNG previews. It is an approximation, not the real game or its actual engine.
+The bundled specification is a snapshot, not a guarantee of current live API
+behavior. Do not describe a simulated result as tested inside Bloxd.io.
+
+GET STARTED
+-----------
+1. Locate this folder (the one containing package.json and bin/).
+   If it arrived as a ZIP, extract it first and preserve its directory tree.
+2. Read README.md. Use Node.js >=18.18.0.
+3. In this folder run:
+       npm ci
+       npm test
+   If package-lock.json is missing, use npm install instead of npm ci.
+   Dependencies require network access on first installation; node_modules is
+   not bundled. npm test runs a small example smoke test, not a full test suite.
+4. Inspect source files as needed; do not invent commands, options or results.
+
+COMMON COMMANDS (RUN FROM THIS FOLDER)
+-------------------------------------
+Lint a Code Block:
+    node bin/bloxd-sim.js lint examples/hello.js
+
+Lint World Code:
+    node bin/bloxd-sim.js lint my-world.js --mode world
+
+Execute a Code Block:
+    node bin/bloxd-sim.js run examples/hello.js
+
+Execute World Code and advance 20 ticks:
+    node bin/bloxd-sim.js run my-world.js --mode world --ticks 20
+
+Enable strict runtime validation:
+    node bin/bloxd-sim.js run my-code.js --strict
+
+Render a Code Block to a PNG:
+    node bin/bloxd-sim.js render my-code.js preview.png --terrain void
+
+Input files ending in .ts enable TypeScript handling. Quote paths containing
+spaces. Available terrain choices are flat and void. The render command runs
+Code Block mode; it does not accept World Code mode. For World Code rendering
+or advanced features, write a Node ES module using the engine directly.
+Use node bin/bloxd-sim.js --help to see the original CLI usage.
+
+HOW EXECUTION WORKS
+-------------------
+The CLI creates a BloxdWorld, then runs the supplied code in a Node vm-based
+sandbox with the simulated api object. World Code may register callbacks;
+--ticks advances the world so tick-driven behavior can run. The default tick
+interval is 50 ms. The CLI prints JSON containing execution/lint results,
+errors, warnings and a world summary. The run command exits unsuccessfully
+when execution fails or the world reports errors. Lint success does not prove
+that code works at runtime or inside the live game.
+
+For the direct engine API, inspect these exports before using them:
+    engines/simulator/sim/world.js       BloxdWorld
+    engines/simulator/sim/sandbox.js     loadWorldCode, runCodeBlock
+    engines/simulator/sim/validator.js   lintBloxdCode
+    engines/simulator/sim/renderer.js    renderWorldPng
+
+A minimal direct-use script placed in the package root (example.mjs):
+    import { BloxdWorld } from './engines/simulator/sim/world.js';
+    import { runCodeBlock } from './engines/simulator/sim/sandbox.js';
+    const world = new BloxdWorld({ terrain: 'flat' });
+    const result = runCodeBlock(world, {
+      code: 'api.setBlock(0, 0, 0, "Stone");'
+    });
+    console.log(JSON.stringify(result, null, 2));
+Run it with: node example.mjs
+
+WHERE TO FIND THINGS
+--------------------
+- bin/bloxd-sim.js: CLI commands and supported flags.
+- engines/simulator/spec/bloxd-spec.json: bundled API/catalog snapshot.
+- engines/simulator/spec/index.js: specification lookup/validation helpers.
+- engines/simulator/types/bloxd.d.ts: TypeScript API declarations.
+- engines/simulator/sim/: simulator source, plugins, templates, scenarios,
+  profiler, stress runner, orbit HTML viewer, UI renderer, PNG/GIF helpers,
+  dialogue/sound helpers and world/pixel diff utilities.
+- engines/simulator/scripts/: spec parsing and update utilities. Read their
+  arguments before running; updates may need network access and change files.
+- LICENSE.MIT: simulator license and interoperability notice.
+
+IMPORTANT RULES
+---------------
+- This package has no MCP server and no registered sim_* tools. Use the CLI
+  or direct engine imports. Do not claim MCP tools were invoked.
+- Node vm is NOT a security boundary. Only execute trusted code, or use
+  separate OS-level isolation. Do not execute arbitrary downloaded scripts.
+- Keep relative imports and the engines/simulator tree intact.
+- Test the user's actual code, not just the example. Report the commands,
+  errors/warnings, limitations and generated output paths honestly.
+- Do not silently modify the simulator to make a failing user test pass.
+- Sound/dialogue and other helpers generate simulated data or code; they do
+  not imply that a real game session or live audio playback took place.
+
+MY TASK:
+[Write what you want the agent to build, inspect, simulate or fix here.]
