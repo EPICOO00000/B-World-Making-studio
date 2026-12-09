@@ -20,4 +20,4 @@ Open `http://localhost:8000`.
 - Generate seeded landscapes using the presets in Generate.
 - Import JSON files shaped as `{ "blocks": [{ "x": 0, "y": 0, "z": 0, "type": "Grass" }] }` or a raw array. Export downloads this same JSON representation.
 
-This is a standalone implementation; it does not copy the source repository's proprietary assets. Three.js is included under `vendor/` and its MIT license is included as `vendor/LICENSE-three.txt`.
+The procedural terrain generator, noise helpers, and biome/terrain palette are adapted from [EPICOO00000/Bloxd-anim-studio](https://github.com/EPICOO00000/Bloxd-anim-studio) (`lib/terrain-gen.js`, `lib/terrain-brush.js`, and `lib/noise.js`). The renderer uses a compact local palette adapter and creates pixel-style block textures at runtime rather than importing that project's full asset catalog. Three.js is included under `vendor/` and its MIT license is included as `vendor/LICENSE-three.txt`.

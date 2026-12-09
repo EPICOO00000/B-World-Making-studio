@@ -1,10 +1,13 @@
 import * as THREE from './vendor/three.module.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
+import { generateTerrain } from './lib/terrain-gen.js';
 const palette=[['Grass',0x78a84d],['Dirt',0x966343],['Stone',0x92999a],['Sand',0xd8c27d],['Water',0x529cc2],['Wood',0x795334],['Leaves',0x4e8a49],['Brick',0xa65343],['Snow',0xe6ece8],['Coal',0x383d3d],['Gold',0xe5bb4e],['Moss',0x77945b]];
 const styles=[['hills','〰','Rolling hills'],['mountains','▲','Mountains'],['islands','◒','Islands'],['canyon','⌁','Canyon river'],['volcano','♨','Volcano'],['mesas','▤','Stepped mesas'],['dunes','∿','Sand dunes'],['pillars','♟','Stone pillars'],['craters','◉','Crater field']];
 const world=new Map();let selected=0,style='hills',scene,camera,renderer,controls,raycaster,mouse,gridHelper,placing=true;const viewport=document.querySelector('#viewport');
 function key(x,y,z){return `${x},${y},${z}`}function put(x,y,z,type){const id=key(x,y,z);if(world.has(id))return false;world.set(id,type);const mat=materials[type]||materials.Grass;const mesh=new THREE.Mesh(cube,mat);mesh.position.set(x,y,z);mesh.userData={x,y,z};scene.add(mesh);return true}
-const materials={};palette.forEach(([n,c])=>materials[n]=new THREE.MeshStandardMaterial({color:c,roughness:.9}));const cube=new THREE.BoxGeometry(.98,.98,.98);let blocksGroup;
+const cube=new THREE.BoxGeometry(.98,.98,.98);
+function pixelMaterial(hex,shade=1){const canvas=document.createElement('canvas');canvas.width=canvas.height=32;const ctx=canvas.getContext('2d');const r=(hex>>16)&255,g=(hex>>8)&255,b=hex&255;ctx.fillStyle=`rgb(${Math.round(r*shade)},${Math.round(g*shade)},${Math.round(b*shade)})`;ctx.fillRect(0,0,32,32);let state=(hex^0x9e3779b9)>>>0;for(let y=0;y<8;y++)for(let x=0;x<8;x++){state=(Math.imul(state,1664525)+1013904223)>>>0;const v=(state%43)-21,k=Math.max(0,Math.min(255,Math.round(shade*255+v)));ctx.fillStyle=`rgba(${k},${k},${k},.24)`;ctx.fillRect(x*4,y*4,4,4)}const tex=new THREE.CanvasTexture(canvas);tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestMipmapNearestFilter;tex.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshStandardMaterial({map:tex,roughness:.92})}
+const materials={};palette.forEach(([n,c])=>{materials[n]=[pixelMaterial(c,.78),pixelMaterial(c,.78),pixelMaterial(c,1.14),pixelMaterial(c,.66),pixelMaterial(c,.84),pixelMaterial(c,.84)]});let blocksGroup;
 function init(){try{scene=new THREE.Scene();scene.background=new THREE.Color('#e8ece6');scene.fog=new THREE.Fog('#e8ece6',34,95);camera=new THREE.PerspectiveCamera(38,1,.1,200);camera.position.set(26,25,30);renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=false;viewport.appendChild(renderer.domElement);controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,2,0);controls.maxPolarAngle=Math.PI*.49;controls.minDistance=9;controls.maxDistance=75;scene.add(new THREE.HemisphereLight(0xffffff,0x9fa99c,2));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-18,35,18);sun.castShadow=false;scene.add(sun);gridHelper=new THREE.GridHelper(100,100,0xaab4a9,0xd6dcd4);gridHelper.position.y=-.51;scene.add(gridHelper);const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0xe8ece6,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.55;ground.receiveShadow=true;scene.add(ground);raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();renderer.domElement.addEventListener('pointerdown',onPointer);renderer.domElement.addEventListener('pointermove',onMove);window.addEventListener('resize',resize);resize();animate();document.querySelector('.loading')?.remove();generate()}catch(error){const loading=document.querySelector('.loading');if(loading)loading.textContent=`Could not start 3D renderer: ${error.message}`;console.error('World studio startup failed',error)}}
 function resize(){const r=viewport.getBoundingClientRect();if(!r.width||!r.height)return;camera.aspect=r.width/r.height;camera.updateProjectionMatrix();renderer.setSize(r.width,r.height)}function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}
 const targets=[];function onPointer(e){if(e.button!==0||e.target!==renderer.domElement)return;const rect=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects(targets,false);if(hits.length){const h=hits[0],p=h.object.position,n=h.face.normal;const x=Math.round(p.x+n.x),y=Math.round(p.y+n.y),z=Math.round(p.z+n.z);if(put(x,y,z,palette[selected][0])){updateCount();document.querySelector('#coords').innerHTML=`X ${x} &nbsp; Y ${y} &nbsp; Z ${z}`}}}
@@ -14,33 +17,24 @@ function clearWorld(){for(const obj of [...targets])scene.remove(obj);targets.le
 // Each block is individually selectable for ray casting. No drag/move or delete interaction is provided.
 const basePut=put;put=function(x,y,z,type){const id=key(x,y,z);if(world.has(id))return false;world.set(id,type);const mesh=new THREE.Mesh(cube,materials[type]||materials.Grass);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData={x,y,z};scene.add(mesh);targets.push(mesh);return true};
 let generationId=0;
+function renderBlockType(type){const t=String(type||'').toLowerCase();if(t.includes('grass'))return'Grass';if(t.includes('dirt')||t.includes('path'))return'Dirt';if(t.includes('sand'))return'Sand';if(t.includes('water')||t.includes('lava')||t.includes('glass'))return'Water';if(t.includes('log')||t.includes('wood')||t.includes('cactus'))return'Wood';if(t.includes('leaves')||t.includes('wool'))return'Leaves';if(t.includes('snow'))return'Snow';if(t.includes('coal')||t.includes('obsidian')||t.includes('basalt'))return'Coal';if(t.includes('concrete')||t.includes('stone')||t.includes('gravel'))return'Stone';return'Stone'}
 async function generate(){
   if(!scene)return;
-  const task=++generationId;
-  clearWorld();
+  const task=++generationId;clearWorld();
   const size=Math.min(30,Number(document.querySelector('#size').value));
-  const seed=hash(document.querySelector('#seed').value);
-  const half=Math.floor(size/2);
+  const seed=document.querySelector('#seed').value;
   document.querySelector('.loading')?.remove();
-  for(let x=-half;x<=half;x++){
+  const result=generateTerrain({seed,size:Math.max(24,size),style,biome:'temperate',trees:true,vines:true});
+  let count=0;
+  for(const [cell,type] of result.map){
     if(task!==generationId)return;
-    for(let z=-half;z<=half;z++){
-      const h=heightAt(x,z,seed,size);
-      for(let y=0;y<=h;y++){
-        let type=y===h?'Grass':y>h-3?'Dirt':'Stone';
-        if(style==='dunes')type='Sand';
-        if(style==='islands'&&h<2)type='Sand';
-        if(style==='volcano'&&Math.hypot(x,z)<size*.16&&h>8)type=y===h?'Coal':'Stone';
-        put(x,y,z,type);
-      }
-      if((style==='hills'||style==='mountains'||style==='islands')&&h>3&&noise(x*2,z*2,seed)>0.78&&Math.abs(x)>4&&Math.abs(z)>4)tree(x,h+1,z,seed);
-    }
-    await new Promise(resolve=>requestAnimationFrame(resolve));
+    const [x,y,z]=cell.split(',').map(Number);
+    put(x,y,z,renderBlockType(type));
+    if(++count%1200===0)await new Promise(resolve=>requestAnimationFrame(resolve));
   }
   if(task!==generationId)return;
   updateCount();
-  const worldName=styles.find(item=>item[0]===style)?.[2]||'Sandbox';
-  document.querySelector('#worldLabel').textContent=`${worldName.toUpperCase()} WORLD`;
+  document.querySelector('#worldLabel').textContent=`${(styles.find(item=>item[0]===style)?.[2]||'Sandbox').toUpperCase()} WORLD`;
   controls.target.set(0,2,0);
 }
 function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}function noise(x,z,s){let n=Math.sin(x*127.1+z*311.7+s*.001)*43758.5453;return n-Math.floor(n)}function heightAt(x,z,s,size){const d=Math.hypot(x,z)/(size*.68),n=noise(x*.18,z*.18,s),m=noise(x*.055,z*.055,s+22);if(style==='islands'&&d>.65+ m*.2)return 0;if(style==='canyon')return Math.max(1,Math.round(5+Math.sin(x*.35)*1.7+Math.abs(z)*.05+n*2));if(style==='volcano'){const r=Math.hypot(x,z)/(size*.52);return Math.max(1,Math.round(3+Math.max(0,1-r)*20+(n-.5)*3-(r<.18?10:0)))}if(style==='mesas')return Math.max(1,Math.round((3+n*11+m*7)/3)*3);if(style==='dunes')return Math.max(1,Math.round(2+Math.sin(x*.24+Math.sin(z*.13)*2)*3+n*2));if(style==='pillars')return noise(x*.13,z*.13,s)>.81?Math.round(7+noise(x,z,s)*12):Math.max(1,Math.round(2+n*3));if(style==='craters'){const r=Math.hypot(x,z);return Math.max(1,Math.round(4+Math.sin(r*.7)*2+n*3))}return Math.max(1,Math.round(2+Math.max(0,1-d)* (style==='mountains'?17:8)+n*3+m*2))}
