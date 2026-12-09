@@ -13,7 +13,36 @@ function updateCount(){document.querySelector('#blockTotal').textContent=`${worl
 function clearWorld(){for(const obj of [...targets])scene.remove(obj);targets.length=0;world.clear();updateCount()}
 // Each block is individually selectable for ray casting. No drag/move or delete interaction is provided.
 const basePut=put;put=function(x,y,z,type){const id=key(x,y,z);if(world.has(id))return false;world.set(id,type);const mesh=new THREE.Mesh(cube,materials[type]||materials.Grass);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData={x,y,z};scene.add(mesh);targets.push(mesh);return true};
-let generationId=0;async function generate(){if(!scene)return;const task=++generationId;clearWorld();const size=Math.min(30,Number(document.querySelector('#size').value)),seed=hash(document.querySelector('#seed').value);const half=Math.floor(size/2);document.querySelector('.loading')?.remove();for(let x=-half;x<=half;x++){if(task!==generationId)return;for(let z=-half;z<=half;z++){let h=heightAt(x,z,seed,size);for(let y=0;y<=h;y++){let type=y===h?'Grass':y>h-3?'Dirt':'Stone';if(style==='dunes')type=y===h?'Sand':'Sand';if(style==='islands'&&h<2)type='Sand';if(style==='volcano'&&Math.hypot(x,z)<size*.16&&h>8)type=y===h?'Coal':'Stone';put(x,y,z,type)}if((style==='hills'||style==='mountains'||style==='islands')&&h>3&&noise(x*2,z*2,seed)>0.78&&Math.abs(x)>4&&Math.abs(z)>4)tree(x,h+1,z,seed)}}await new Promise(requestAnimationFrame)}updateCount();document.querySelector('#worldLabel').textContent=`${styles.find(s=>s[0]===style)?.[2].toUpperCase()||'SANDBOX'} WORLD`;controls.target.set(0,2,0);}
+let generationId=0;
+async function generate(){
+  if(!scene)return;
+  const task=++generationId;
+  clearWorld();
+  const size=Math.min(30,Number(document.querySelector('#size').value));
+  const seed=hash(document.querySelector('#seed').value);
+  const half=Math.floor(size/2);
+  document.querySelector('.loading')?.remove();
+  for(let x=-half;x<=half;x++){
+    if(task!==generationId)return;
+    for(let z=-half;z<=half;z++){
+      const h=heightAt(x,z,seed,size);
+      for(let y=0;y<=h;y++){
+        let type=y===h?'Grass':y>h-3?'Dirt':'Stone';
+        if(style==='dunes')type='Sand';
+        if(style==='islands'&&h<2)type='Sand';
+        if(style==='volcano'&&Math.hypot(x,z)<size*.16&&h>8)type=y===h?'Coal':'Stone';
+        put(x,y,z,type);
+      }
+      if((style==='hills'||style==='mountains'||style==='islands')&&h>3&&noise(x*2,z*2,seed)>0.78&&Math.abs(x)>4&&Math.abs(z)>4)tree(x,h+1,z,seed);
+    }
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+  }
+  if(task!==generationId)return;
+  updateCount();
+  const worldName=styles.find(item=>item[0]===style)?.[2]||'Sandbox';
+  document.querySelector('#worldLabel').textContent=`${worldName.toUpperCase()} WORLD`;
+  controls.target.set(0,2,0);
+}
 function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}function noise(x,z,s){let n=Math.sin(x*127.1+z*311.7+s*.001)*43758.5453;return n-Math.floor(n)}function heightAt(x,z,s,size){const d=Math.hypot(x,z)/(size*.68),n=noise(x*.18,z*.18,s),m=noise(x*.055,z*.055,s+22);if(style==='islands'&&d>.65+ m*.2)return 0;if(style==='canyon')return Math.max(1,Math.round(5+Math.sin(x*.35)*1.7+Math.abs(z)*.05+n*2));if(style==='volcano'){const r=Math.hypot(x,z)/(size*.52);return Math.max(1,Math.round(3+Math.max(0,1-r)*20+(n-.5)*3-(r<.18?10:0)))}if(style==='mesas')return Math.max(1,Math.round((3+n*11+m*7)/3)*3);if(style==='dunes')return Math.max(1,Math.round(2+Math.sin(x*.24+Math.sin(z*.13)*2)*3+n*2));if(style==='pillars')return noise(x*.13,z*.13,s)>.81?Math.round(7+noise(x,z,s)*12):Math.max(1,Math.round(2+n*3));if(style==='craters'){const r=Math.hypot(x,z);return Math.max(1,Math.round(4+Math.sin(r*.7)*2+n*3))}return Math.max(1,Math.round(2+Math.max(0,1-d)* (style==='mountains'?17:8)+n*3+m*2))}
 function tree(x,y,z,s){const trunk=3+Math.floor(noise(x,z,s)*3);for(let i=0;i<trunk;i++)put(x,y+i,z,'Wood');for(let dy=0;dy<3;dy++)for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)if(Math.abs(dx)+Math.abs(dz)+dy<5&&noise(x+dx,z+dz,s+dy)>.14)put(x+dx,y+trunk-1+dy,z+dz,'Leaves')}
 function selectTab(id){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));['build','generate','import'].forEach(x=>document.querySelector(`#${x}Panel`).hidden=x!==id)}
