@@ -41,7 +41,7 @@ function exportWorld(){const indicator=document.querySelector('#exportStatus');t
 function bindUI(){
   document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
   document.querySelector('#runCode').onclick=simulateCode;
-  document.querySelector('#styles').innerHTML=styles.map(([id,icon,label],i)=>`<button class="style-option ${id===style?'selected':''}" data-style="${id}"><span>${icon}</span>${label}</button>`).join('');
+  document.querySelector('#styles').innerHTML=styles.map(([id,icon,label],i)=>`<button class="style-option ${id===style?'selected':''}" data-style="${id}"><span>${icon}</span>${label}${['badlands','highlands','archipelago'].includes(id)?'<small class="new-tag">NEW</small>':''}</button>`).join('');
   document.querySelectorAll('.style-option').forEach(b=>b.onclick=()=>{style=b.dataset.style;document.querySelectorAll('.style-option').forEach(x=>x.classList.toggle('selected',x===b));generate()});
   document.querySelector('#generateBtn').onclick=generate;document.querySelector('#size').oninput=e=>document.querySelector('#sizeValue').textContent=`${e.target.value} × ${e.target.value}`;
   document.querySelector('#randomSeed').onclick=()=>{document.querySelector('#seed').value='WORLD-'+Math.floor(Math.random()*99999);generate()};

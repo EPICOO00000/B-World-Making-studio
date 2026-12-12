@@ -3,3 +3,4 @@
 #exportStatus{max-width:230px;color:#597145;font:10px/1.3 'DM Mono',monospace}
 section[hidden]{display:none!important}#exportSchematicBtn{min-height:42px;font-weight:700;letter-spacing:.1px}.head-actions #exportStatus{white-space:normal}
 .theme-select{display:block;width:100%;border:1px solid var(--line);border-radius:6px;background:#fff;color:#4b554e;padding:10px;font:12px 'DM Sans';outline:none}.theme-select:focus{border-color:#819f3d;box-shadow:0 0 0 2px #819f3d22}
+.style-option .new-tag{display:inline-block;margin-left:5px;padding:2px 4px;border-radius:4px;background:#eef5d9;color:#637b2c;font:8px 'DM Mono';vertical-align:middle}
