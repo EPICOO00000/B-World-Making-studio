@@ -11,7 +11,7 @@ import { solidifyTerrain, mesaLayerAt } from './lib/terrain-solidify.js';
 
 const viewport=document.querySelector('#viewport');
 const paletteNames=['grass','dirt','stone','sand','water','planks','oaklog','leaves','snow','cobble','goldore','brick'];
-const styles=[['hills','〰','Rolling hills'],['mountains','▲','Mountains'],['islands','◒','Islands'],['canyon','⌁','Canyon river'],['volcano','♨','Volcano'],['mesas','▤','Stepped mesas'],['badlands','🏜','Realistic mesa'],['highlands','⛰','Highlands & ridges'],['archipelago','◌','Broken archipelago'],['dunes','∿','Sand dunes'],['pillars','♟','Stone pillars'],['craters','◉','Crater field']];
+const styles=[['badlands','🏜','Realistic mesa'],['highlands','⛰','Highlands & ridges'],['archipelago','◌','Broken archipelago'],['hills','〰','Rolling hills'],['mountains','▲','Mountains'],['islands','◒','Islands'],['canyon','⌁','Canyon river'],['volcano','♨','Volcano'],['mesas','▤','Stepped mesas'],['dunes','∿','Sand dunes'],['pillars','♟','Stone pillars'],['craters','◉','Crater field']];
 let scene,camera,renderer,controls,raycaster,mouse,gridHelper,world,selected='grass',style='hills',generationId=0;
 
 function status(text){const el=document.querySelector('.loading');if(el)el.textContent=text;}
@@ -41,7 +41,7 @@ function exportWorld(){const indicator=document.querySelector('#exportStatus');t
 function bindUI(){
   document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
   document.querySelector('#runCode').onclick=simulateCode;
-  document.querySelector('#styles').innerHTML=styles.map(([id,icon,label],i)=>`<button class="style-option ${i===0?'selected':''}" data-style="${id}"><span>${icon}</span>${label}</button>`).join('');
+  document.querySelector('#styles').innerHTML=styles.map(([id,icon,label],i)=>`<button class="style-option ${id===style?'selected':''}" data-style="${id}"><span>${icon}</span>${label}</button>`).join('');
   document.querySelectorAll('.style-option').forEach(b=>b.onclick=()=>{style=b.dataset.style;document.querySelectorAll('.style-option').forEach(x=>x.classList.toggle('selected',x===b));generate()});
   document.querySelector('#generateBtn').onclick=generate;document.querySelector('#size').oninput=e=>document.querySelector('#sizeValue').textContent=`${e.target.value} × ${e.target.value}`;
   document.querySelector('#randomSeed').onclick=()=>{document.querySelector('#seed').value='WORLD-'+Math.floor(Math.random()*99999);generate()};
