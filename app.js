@@ -6,6 +6,7 @@ import { generateTerrain } from './lib/terrain-gen.js';
 import { readSchematicFile } from './lib/schematics.js';
 import { waterUniforms } from './lib/water.js';
 import { renderDistanceUniform } from './lib/render-dist.js';
+import { createBloxdschem } from './lib/bloxdschem-write.js';
 
 const viewport=document.querySelector('#viewport');
 const paletteNames=['grass','dirt','stone','sand','water','planks','oaklog','leaves','snow','cobble','goldore','brick'];
@@ -47,8 +48,9 @@ function bindUI(){
   document.querySelector('#resetView').onclick=()=>{camera.position.set(34,30,38);controls.target.set(0,4,0)};
   const zone=document.querySelector('#dropzone'),input=document.querySelector('#fileInput');zone.ondragover=e=>{e.preventDefault();zone.style.borderColor='#78933f'};zone.ondrop=e=>{e.preventDefault();loadSchematic(e.dataTransfer.files[0])};input.onchange=()=>loadSchematic(input.files[0]);
   document.querySelector('#downloadSample').onclick=()=>downloadJSON({blocks:[{x:0,y:0,z:0,type:'grass'},{x:1,y:0,z:0,type:'dirt'},{x:0,y:1,z:0,type:'stone'}]},'sample-schematic.json');
-  document.querySelector('#exportBtn').onclick=()=>downloadJSON({format:'bloxd-world',blocks:[...world.map].map(([key,block])=>{const[x,y,z]=key.split(',').map(Number);return{x,y,z,type:block}})},'my-world.json');
+  document.querySelector('#exportBtn').onclick=()=>{try{downloadBytes(createBloxdschem(world.map,{name:'Blockworks world'}),'my-world.bloxdschem')}catch(e){appendSimLog(`Schematic export failed: ${e.message}`,'error');selectTab('code')}};
 }
+function downloadBytes(bytes,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function downloadJSON(data,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 async function loadSchematic(file){if(!file)return;const label=document.querySelector('#importStatus');try{label.textContent=`Reading ${file.name}…`;const bytes=new Uint8Array(await file.arrayBuffer());const result=readSchematicFile(file.name,bytes);if(result.error)throw Error(result.error);world.map=result.sch.cells;addWorldToScene();updateWorldName(result.sch.name||'Imported schematic');label.textContent=`Imported ${world.count.toLocaleString()} blocks from ${file.name}${result.sch.unmapped?.length?`; skipped ${result.sch.unmapped.length} unknown block types`:''}.`;selectTab('import')}catch(e){label.textContent=`Could not import: ${e.message}`}}
 function appendSimLog(text,kind=''){const line=document.createElement('div');if(kind)line.className=kind;line.textContent=text;document.querySelector('#simLog').append(line)}
