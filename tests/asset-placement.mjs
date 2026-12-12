@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { transformAssetVoxels, assetOrigin, normalizeAssetCells } from '../lib/asset-placement.js';
+const src=new Map([['0,0,0','stone'],['1,0,0','dirt'],['0,1,2','grass']]);
+const t=transformAssetVoxels(src,[2,2,3],{rotation:1});
+assert.deepEqual(t.size,[3,2,2]);
+assert.deepEqual([...t.voxels.keys()].sort(),['0,1,0','2,0,0','2,0,1'].sort());
+assert.deepEqual(assetOrigin([10,5,20],[4,3,6],'bottom-center'),[8,5,17]);
+const n=normalizeAssetCells(new Map([['-2,4,7','stone'],['0,5,8','dirt']]));
+assert.deepEqual(n.size,[3,2,2]);assert.equal(n.voxels.get('0,0,0'),'stone');
+console.log('Asset placement transform/anchor tests passed.');
