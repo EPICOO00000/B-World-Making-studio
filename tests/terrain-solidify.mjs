@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { solidifyTerrain } from '../lib/terrain-solidify.js';
+const map=new Map([['0,0,0','stone'],['0,2,0','grass'],['1,1,0','sand'],['3,4,0','leaves']]);
+const result=solidifyTerrain(map,{stone:'stone',depth:5});
+assert.equal(result.columns,2);assert.equal(result.added,11);
+for(let y=-5;y<=2;y++)assert(map.has(`0,${y},0`));
+assert.equal(map.get('0,1,0'),'stone');
+for(let y=-4;y<=1;y++)assert(map.has(`1,${y},0`));
+assert.equal(map.has('3,-1,0'),false);
+console.log('Terrain core fill smoke test passed.');
