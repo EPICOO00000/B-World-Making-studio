@@ -1,1 +1,1 @@
-{"name":"blockworks-world-studio","version":"1.0.0","private":true,"type":"module","scripts":{"start":"node server.js","test":"node tests/simulator-smoke.mjs && node tests/bloxdschem-roundtrip.mjs"}}
+{"name":"blockworks-world-studio","version":"1.0.0","private":true,"type":"module","scripts":{"start":"node server.js","test":"node tests/simulator-smoke.mjs && node tests/bloxdschem-roundtrip.mjs && node tests/ui-panels.mjs"}}
