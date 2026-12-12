@@ -23,7 +23,7 @@ For safety, editor code is **not executed as arbitrary JavaScript**: only litera
 - Left click a block face to place the selected block adjacent to it.
 - Right-drag to orbit; scroll to zoom.
 - Blocks are deliberately place-only: there is no move or delete tool. “Clear placed blocks” clears the placed/generated scene.
-- Generate seeded landscapes using the presets in Generate.
+- Generate seeded landscapes using presets such as Canyon & river, Realistic mesa (Badlands), Highlands & ridges, and Broken archipelago, with themes for temperate, tropical, arid, alpine, volcanic, or alien worlds. World size can be increased to 256 × 256 blocks; the largest worlds use substantially more memory and are best generated on desktop.
 - Import supported JSON and `.bloxdschem` files.
 - **Export .bloxdschem** downloads the whole current map as a binary Bloxd schematic that can be imported back into the editor.
 
