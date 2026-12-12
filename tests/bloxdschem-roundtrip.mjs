@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import { blockDefs } from '../lib/assets.js';
+import { createBloxdschem } from '../lib/bloxdschem-write.js';
+import { parseBloxdschem } from '../lib/bloxdschem.js';
+import { mapBloxdschem } from '../lib/schematics.js';
+blockDefs.stone={available:true,gameId:28,label:'Stone'};
+blockDefs.grass={available:true,gameId:4,label:'Grass Block'};
+const original=new Map([['-35,-2,33','stone'],['-4,0,1','grass'],['2,1,3','stone'],['65,34,-33','grass']]);
+const bytes=createBloxdschem(original,{name:'Roundtrip'});
+assert.equal(bytes[0],0);assert.equal(bytes[3],0);
+const parsed=mapBloxdschem(parseBloxdschem(bytes,'roundtrip.bloxdschem'));
+assert.equal(parsed.name,'Roundtrip');assert.deepEqual(parsed.cells,original);
+assert.deepEqual(parsed.total,original.size);
+assert.throws(()=>createBloxdschem(new Map()),/no blocks/i);
+console.log('Bloxd .bloxdschem round-trip passed.');
