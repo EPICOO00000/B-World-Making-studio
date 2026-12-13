@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { blockDefs } from '../lib/assets.js';
+import { applyCliffLine } from '../lib/cliff-lines.js';
+for(const id of ['stone','cobble','dirt','vine'])blockDefs[id]={available:true,label:id};
+const surface=new Map();for(let x=-12;x<=12;x++)for(let z=-12;z<=12;z++)surface.set(`${x},${z}`,0);
+const a=new Map(),count=applyCliffLine(a,surface,[[-6,0],[0,0],[6,3]],{seed:'BLOCK-42',complex:true});
+assert.ok(count>0);assert.ok([...a.keys()].some(k=>Number(k.split(',')[1])>=10));assert.ok([...a.values()].includes('vine'));
+const simple=new Map();applyCliffLine(simple,surface,[[-4,-4],[4,-4]],{seed:7,complex:false});
+assert.ok(Math.max(...[...simple.keys()].map(k=>Number(k.split(',')[1])))<Math.max(...[...a.keys()].map(k=>Number(k.split(',')[1]))));
+console.log('Cliff line generation tests passed.');
