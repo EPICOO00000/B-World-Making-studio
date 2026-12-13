@@ -65,6 +65,7 @@ function bindUI(){
   document.querySelector('#randomSeed').onclick=()=>{document.querySelector('#seed').value='WORLD-'+Math.floor(Math.random()*99999);generate()};
   document.querySelector('#clearBtn').onclick=()=>{if(!world)return;generationId++;world.map.clear();addWorldToScene();updateWorldName('Sandbox')};
   document.querySelector('#gridToggle').onclick=e=>{gridHelper.visible=!gridHelper.visible;e.currentTarget.classList.toggle('selected',gridHelper.visible)};
+  document.querySelector('#renderModeToggle').onclick=e=>{if(!world)return;world.renderOptimized=!world.renderOptimized;addWorldToScene();e.currentTarget.textContent=world.renderOptimized?'OPT ON':'OPT OFF';e.currentTarget.classList.toggle('selected',world.renderOptimized);e.currentTarget.setAttribute('aria-pressed',String(world.renderOptimized));e.currentTarget.title=world.renderOptimized?'Optimized render: on (no textures)':'Optimized render: off (textured)'};
   document.querySelector('#resetView').onclick=()=>{camera.position.set(34,30,38);controls.target.set(0,4,0)};
   const zone=document.querySelector('#dropzone'),input=document.querySelector('#fileInput');zone.ondragover=e=>{e.preventDefault();zone.style.borderColor='#78933f'};zone.ondrop=e=>{e.preventDefault();loadSchematic(e.dataTransfer.files[0])};input.onchange=()=>loadSchematic(input.files[0]);
   document.querySelector('#downloadSample').onclick=()=>downloadJSON({blocks:[{x:0,y:0,z:0,type:'grass'},{x:1,y:0,z:0,type:'dirt'},{x:0,y:1,z:0,type:'stone'}]},'sample-schematic.json');
