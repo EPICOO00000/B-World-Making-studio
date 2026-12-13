@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { blockDefs } from '../lib/assets.js';
 import { applyCliffLine } from '../lib/cliff-lines.js';
-for(const id of ['stone','cobble','dirt','vine'])blockDefs[id]={available:true,label:id};
+for(const id of ['stone','Mossy Messy Stone','Compressed Messy Stone','Extra Compressed Messy Stone','Super Compressed Messy Stone','Hyper Compressed Messy Stone','Ultra Compressed Messy Stone','Mega Compressed Messy Stone','Snowy Messy Stone','vine'])blockDefs[id]={available:true,label:id};
 const surface=new Map();for(let x=-12;x<=12;x++)for(let z=-12;z<=12;z++)surface.set(`${x},${z}`,0);
 const a=new Map(),count=applyCliffLine(a,surface,[[-6,0],[0,0],[6,3]],{seed:'BLOCK-42',complex:true});
-assert.ok(count>0);assert.ok([...a.keys()].some(k=>Number(k.split(',')[1])>=10));assert.ok([...a.values()].includes('vine'));
+assert.ok(count>0);assert.ok([...a.keys()].some(k=>Number(k.split(',')[1])>=10));assert.ok([...a.values()].includes('vine'));const stoneTypes=new Set(['stone','Mossy Messy Stone','Compressed Messy Stone','Extra Compressed Messy Stone','Super Compressed Messy Stone','Hyper Compressed Messy Stone','Ultra Compressed Messy Stone','Mega Compressed Messy Stone','Snowy Messy Stone','vine']);assert.ok([...a.values()].every(type=>stoneTypes.has(type)));assert.ok([...a.values()].some(type=>type.includes('Compressed Messy Stone')));assert.ok([...a.values()].includes('Mossy Messy Stone'));
+const lean=new Map();applyCliffLine(lean,surface,[[-8,0],[8,0]],{seed:'BLOCK-42',complex:true});const slices=new Map();for(const k of lean.keys()){const[x,y,z]=k.split(',').map(Number);if(x>=-1&&x<=1){if(!slices.has(y))slices.set(y,[]);slices.get(y).push(z)}}const means=[...slices.values()].map(v=>v.reduce((sum,z)=>sum+z,0)/v.length);assert.ok(Math.max(...means)-Math.min(...means)>1,'cliff cross-section should lean with height');
 const simple=new Map();applyCliffLine(simple,surface,[[-4,-4],[4,-4]],{seed:7,complex:false});
 assert.ok(Math.max(...[...simple.keys()].map(k=>Number(k.split(',')[1])))<Math.max(...[...a.keys()].map(k=>Number(k.split(',')[1]))));
 console.log('Cliff line generation tests passed.');
